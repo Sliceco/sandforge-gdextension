@@ -180,6 +180,13 @@
 				Get the material ID of the particle at the given position, or 0 if empty.
 			</description>
 		</method>
+		<method name="get_material_ids" qualifiers="const">
+			<return type="PackedByteArray" />
+			<param index="0" name="rect" type="Rect2i" />
+			<description>
+				Like [method get_solid_mask], but each byte is the cell's material ID (0 for empty cells). Upload it as an [constant Image.FORMAT_R8] texture next to the [method render_to_texture] colors of the same window to give shaders per-material effects, such as emissive glow, light blocking or outlines, through a lookup texture indexed by ID.
+			</description>
+		</method>
 		<method name="get_material_info" qualifiers="const">
 			<return type="Dictionary" />
 			<param index="0" name="mat_id" type="int" />

@@ -83,13 +83,9 @@ MatterState WorldGrid::get_particle_state(int world_x, int world_y) const {
 	return p.mat_id == 0 ? MatterState::EMPTY : materials.get(p.mat_id).state;
 }
 
-void WorldGrid::get_state_mask(int min_x, int min_y, int width, int height, std::uint8_t *out) const {
+void WorldGrid::get_material_ids(int min_x, int min_y, int width, int height, std::uint8_t *out) const {
 	if (width <= 0 || height <= 0)
 		return;
-	std::uint8_t states[MaterialRegistry::MAX_MATERIALS];
-	for (int id = 0; id < MaterialRegistry::MAX_MATERIALS; ++id) {
-		states[id] = id == 0 ? (std::uint8_t)MatterState::EMPTY : (std::uint8_t)materials.get((std::uint8_t)id).state;
-	}
 	const int max_x = min_x + width - 1, max_y = min_y + height - 1;
 	int first_cx, first_cy, last_cx, last_cy;
 	world_to_chunk(min_x, min_y, first_cx, first_cy);
@@ -105,17 +101,31 @@ void WorldGrid::get_state_mask(int min_x, int min_y, int width, int height, std:
 			for (int y = y0; y <= y1; ++y) {
 				std::uint8_t *row = out + (std::size_t)(y - min_y) * width + (x0 - min_x);
 				if (chunk == nullptr) {
-					std::fill(row, row + (x1 - x0 + 1), (std::uint8_t)MatterState::EMPTY);
+					std::fill(row, row + (x1 - x0 + 1), (std::uint8_t)0);
 					continue;
 				}
 				int lx, ly;
 				world_to_local(x0, y, lx, ly);
 				const Particle *cells = &chunk->grid[ly * SandSimulationChunk::SIZE + lx];
 				for (int i = 0; i <= x1 - x0; ++i) {
-					row[i] = states[cells[i].mat_id];
+					row[i] = cells[i].mat_id;
 				}
 			}
 		}
+	}
+}
+
+void WorldGrid::get_state_mask(int min_x, int min_y, int width, int height, std::uint8_t *out) const {
+	if (width <= 0 || height <= 0)
+		return;
+	std::uint8_t states[MaterialRegistry::MAX_MATERIALS];
+	for (int id = 0; id < MaterialRegistry::MAX_MATERIALS; ++id) {
+		states[id] = id == 0 ? (std::uint8_t)MatterState::EMPTY : (std::uint8_t)materials.get((std::uint8_t)id).state;
+	}
+	get_material_ids(min_x, min_y, width, height, out);
+	const std::size_t count = (std::size_t)width * height;
+	for (std::size_t i = 0; i < count; ++i) {
+		out[i] = states[out[i]];
 	}
 }
 

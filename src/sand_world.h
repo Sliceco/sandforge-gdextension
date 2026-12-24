@@ -59,6 +59,7 @@ public:
 	static constexpr int STATE_MASK_GASES = (int)WorldGrid::STATE_MASK_GASES;
 	int get_particle_state(Vector2i pos) const;
 	bool is_solid(Vector2i pos) const;
+	PackedByteArray get_material_ids(Rect2i rect) const;
 	PackedByteArray get_state_mask(Rect2i rect) const;
 	PackedByteArray get_solid_mask(Rect2i rect, int state_mask = STATE_MASK_SOLIDS) const;
 	Dictionary raycast(Vector2 from, Vector2 to, int state_mask = STATE_MASK_SOLIDS) const;
