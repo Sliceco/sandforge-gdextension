@@ -838,8 +838,9 @@ void test_state_masks_span_chunk_seams() {
 	}
 	const int min_x = -70, min_y = -6, width = 140, height = 76;
 	const int chunks = world.get_chunk_count();
-	std::vector<std::uint8_t> states(width * height, 255), solids(width * height, 255), liquids(width * height, 255);
+	std::vector<std::uint8_t> states(width * height, 255), solids(width * height, 255), liquids(width * height, 255), ids(width * height, 255);
 	world.get_state_mask(min_x, min_y, width, height, states.data());
+	world.get_material_ids(min_x, min_y, width, height, ids.data());
 	world.get_solid_mask(min_x, min_y, width, height, WorldGrid::STATE_MASK_SOLIDS, solids.data());
 	world.get_solid_mask(min_x, min_y, width, height, WorldGrid::STATE_MASK_LIQUIDS, liquids.data());
 	for (int y = 0; y < height; ++y) {
@@ -848,12 +849,16 @@ void test_state_masks_span_chunk_seams() {
 			const int i = y * width + x;
 			if (states[i] != (std::uint8_t)state)
 				fail("get_state_mask must match get_particle_state cell by cell");
+			if (ids[i] != world.get_particle_readonly(min_x + x, min_y + y).mat_id)
+				fail("get_material_ids must match get_particle_readonly cell by cell");
 			if (solids[i] != (state == MatterState::SOLID_FIXED || state == MatterState::SOLID_POWDER))
 				fail("get_solid_mask must mark solids with the default mask");
 			if (liquids[i] != (state == MatterState::LIQUID))
 				fail("get_solid_mask must honor a custom state mask");
 		}
 	}
+	if (ids[(-1 - min_y) * width + (64 - min_x)] != STONE || ids[(3 - min_y) * width + (-1 - min_x)] != SAND)
+		fail("get_material_ids must see material on both sides of chunk seams");
 	if (solids[(-1 - min_y) * width + (64 - min_x)] != 1 || liquids[(0 - min_y) * width + (-65 - min_x)] != 1)
 		fail("get_solid_mask must see material on both sides of chunk seams");
 	if (world.get_chunk_count() != chunks)
