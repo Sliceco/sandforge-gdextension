@@ -32,6 +32,7 @@ void SandWorld::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("damage_particle", "pos", "amount"), &SandWorld::damage_particle);
 	ClassDB::bind_method(D_METHOD("get_particle_state", "pos"), &SandWorld::get_particle_state);
 	ClassDB::bind_method(D_METHOD("is_solid", "pos"), &SandWorld::is_solid);
+	ClassDB::bind_method(D_METHOD("get_material_ids", "rect"), &SandWorld::get_material_ids);
 	ClassDB::bind_method(D_METHOD("get_state_mask", "rect"), &SandWorld::get_state_mask);
 	ClassDB::bind_method(D_METHOD("get_solid_mask", "rect", "state_mask"), &SandWorld::get_solid_mask, DEFVAL(STATE_MASK_SOLIDS));
 	ClassDB::bind_method(D_METHOD("raycast", "from", "to", "state_mask"), &SandWorld::raycast, DEFVAL(STATE_MASK_SOLIDS));
@@ -243,6 +244,15 @@ int SandWorld::get_particle_state(Vector2i pos) const {
 
 bool SandWorld::is_solid(Vector2i pos) const {
 	return world_grid.is_solid(pos.x, pos.y);
+}
+
+PackedByteArray SandWorld::get_material_ids(Rect2i rect) const {
+	PackedByteArray ids;
+	if (rect.size.x <= 0 || rect.size.y <= 0)
+		return ids;
+	ids.resize((int64_t)rect.size.x * rect.size.y);
+	world_grid.get_material_ids(rect.position.x, rect.position.y, rect.size.x, rect.size.y, ids.ptrw());
+	return ids;
 }
 
 PackedByteArray SandWorld::get_state_mask(Rect2i rect) const {

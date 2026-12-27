@@ -64,9 +64,13 @@ public:
 		return (STATE_MASK_SOLIDS >> (int)get_particle_state(world_x, world_y)) & 1u;
 	}
 
+	// Writes the material ID of every cell in the width x height rect at
+	// (min_x, min_y) to `out`, one byte per cell, row-major (0 for empty cells
+	// and missing chunks). Walks the rect chunk by chunk and never allocates
+	// chunks.
+	void get_material_ids(int min_x, int min_y, int width, int height, std::uint8_t *out) const;
 	// Writes the matter state of every cell in the width x height rect at
-	// (min_x, min_y) to `out`, one byte per cell, row-major. Walks the rect
-	// chunk by chunk and never allocates chunks.
+	// (min_x, min_y) to `out`, as get_material_ids().
 	void get_state_mask(int min_x, int min_y, int width, int height, std::uint8_t *out) const;
 	// As get_state_mask(), but 1 where the state is in `state_mask` and 0
 	// elsewhere.
